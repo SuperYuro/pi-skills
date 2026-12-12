@@ -23,6 +23,29 @@ Piで使用するPrompt Template / Skillを集めたリポジトリ。Piパッ�
 
 インストール時は `extensions/plan-mode/`（公式サンプルと同様に MIT ライセンスの Pi 同梱コードをベースに、未使用ツール参照のみ整理）が含まれる点にご留意ください。
 
+## Web検索（`web_search` ツール）
+
+SearXNG メタ検索エンジンを使う LLM 用ツールです。エージェントが自律的に最新情報・ニュースなどを検索します（日本語優先）。
+
+### 使い方
+
+1. 同梱の Docker 設定で SearXNG を起動します:
+
+   ```bash
+   cd searxng
+   docker compose up -d   # http://localhost:8080
+   ```
+
+2. Pi を起動し、普通に「最新のAIニュースを調べて」などと指示するだけで `web_search` が使われます。
+
+### 環境変数
+
+| 変数名 | デフォルト値 | 説明 |
+|---|---|---|
+| `SEARXNG_URL` | `http://localhost:8080` | SearXNG インスタンスのベース URL（例: `https://searx.be`） |
+
+検索結果が返らない場合は、`SEARXNG_URL` の妥当性と `searxng/searxng/settings.yml` の `formats: [json]` を確認してください。
+
 ## Install
 
 リポジトリをpushした後、グローバル（個人設定）にインストール:
@@ -51,9 +74,12 @@ pi update --extensions
 pi-skills/
 ├── package.json      # pi-packageキーワードでPiパッケージとして発見される
 ├── extensions/
-│   └── plan-mode/
-│       ├── index.ts  # /plan・/todos・Ctrl+Alt+P を登録（サブディレクトリは index.ts がエントリ）
-│       └── utils.ts  # bash allowlist判定とプラン/進捗の抽出
-└── prompts/
-    └── init.md       # ファイル名がそのまま /init になる
+│   ├── plan-mode/
+│   │   ├── index.ts  # /plan・/todos・Ctrl+Alt+P を登録（サブディレクトリは index.ts がエントリ）
+│   │   └── utils.ts  # bash allowlist判定とプラン/進捗の抽出
+│   └── searxng-search/
+│       └── index.ts  # web_search ツールを登録（SearXNG を叩く）
+├── prompts/
+│   └── init.md       # ファイル名がそのまま /init になる
+└── searxng/          # Piリソースではない補助資産（ローカルSearXNG用のdocker-compose設定）
 ```
