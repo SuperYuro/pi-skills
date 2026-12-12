@@ -1,0 +1,7 @@
+{
+  "name": "pi-skills",
+  "version": "0.1.0",
+  "description": "Personal Pi package: prompt templates, skills, and extensions",
+  "keywords": ["pi-package"],
+  "license": "MIT"
+}
