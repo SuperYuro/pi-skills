@@ -5,8 +5,9 @@
  * When enabled, built-in write tools are disabled.
  *
  * Adapted from the official Pi example
- * (examples/extensions/plan-mode in @earendil-works/pi-coding-agent),
- * with the questionnaire-tool and brave-search references removed.
+ * (examples/extensions/plan-mode in @earendil-works/pi-coding-agent).
+ * The brave-search reference was replaced with this package's web_search
+ * tool, and the questionnaire tool comes from extensions/questionnaire.
  *
  * Features:
  * - /plan command or Ctrl+Alt+P to toggle
@@ -23,7 +24,7 @@ import { Key } from "@earendil-works/pi-tui";
 import { allStepsComplete, extractTodoItems, isSafeCommand, markCompletedSteps, type TodoItem } from "./utils.ts";
 
 // Tools
-const PLAN_MODE_TOOLS = ["read", "bash", "grep", "find", "ls"];
+const PLAN_MODE_TOOLS = ["read", "bash", "grep", "find", "ls", "questionnaire"];
 const NORMAL_MODE_TOOLS = ["read", "bash", "edit", "write"];
 const PLAN_MODE_DISABLED_TOOLS = new Set<string>(["edit", "write"]);
 const PLAN_MANAGED_TOOLS = new Set<string>([...PLAN_MODE_TOOLS, ...NORMAL_MODE_TOOLS]);
@@ -223,7 +224,7 @@ Restrictions:
 - Other currently active tools remain available
 - Bash is restricted to an allowlist of read-only commands
 
-If the request is ambiguous, ask clarifying questions before planning.
+If the request is ambiguous, ask clarifying questions using the questionnaire tool before planning.
 When the plan depends on up-to-date information (library versions, recent
 APIs, news), research it first with the web_search tool (SearXNG).
 

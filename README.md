@@ -47,6 +47,14 @@ SearXNG メタ検索エンジンを使う LLM 用ツールです。エージェ�
 
 検索結果が返らない場合は、`SEARXNG_URL` の妥当性と `searxng/searxng/settings.yml` の `formats: [json]` を確認してください。
 
+## 確認事項の質問（`questionnaire` ツール）
+
+公式サンプル（MIT）そのままの拡張です。エージェントが要件の不明点・技術選定・方針の確認などを行う際、ターンを終了せず TUI 上のUIで回答を収集します。
+
+- 1問なら選択肢リスト、複数問ならタブ切り替え（Q1 → Q2 → … → Submit）で回答
+- 各問に自由入力（"Type something"）可能
+- Plan モードでは「不明点があれば `questionnaire` で質問せよ」と注入指示されています（ツール自体は常時有効）
+
 ## Install
 
 リポジトリをpushした後、グローバル（個人設定）にインストール:
@@ -78,8 +86,10 @@ pi-skills/
 │   ├── plan-mode/
 │   │   ├── index.ts  # /plan・/todos・Ctrl+Alt+P を登録（サブディレクトリは index.ts がエントリ）
 │   │   └── utils.ts  # bash allowlist判定とプラン/進捗の抽出
-│   └── searxng-search/
-│       └── index.ts  # web_search ツールを登録（SearXNG を叩く）
+│   ├── searxng-search/
+│   │   └── index.ts  # web_search ツールを登録（SearXNG を叩く）
+│   └── questionnaire/
+│       └── index.ts  # questionnaire ツールを登録（選択肢UIでユーザーに質問）
 ├── prompts/
 │   └── init.md       # ファイル名がそのまま /init になる
 └── searxng/          # Piリソースではない補助資産（ローカルSearXNG用のdocker-compose設定）
