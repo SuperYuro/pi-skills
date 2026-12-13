@@ -224,6 +224,8 @@ Restrictions:
 - Bash is restricted to an allowlist of read-only commands
 
 If the request is ambiguous, ask clarifying questions before planning.
+When the plan depends on up-to-date information (library versions, recent
+APIs, news), research it first with the web_search tool (SearXNG).
 
 Create a detailed numbered plan under a "Plan:" header:
 

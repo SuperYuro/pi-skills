@@ -15,6 +15,7 @@ Piで使用するPrompt Template / Skillを集めたリポジトリ。Piパッ�
 公式サンプル（Pi同梱の `examples/extensions/plan-mode`）ベースの拡張です。
 
 - `/plan` で有効化すると `edit` / `write` ツールが無効になり、bash は読み取り系コマンド（`cat`, `rg`, `git status` など）の allowlist に制限されます
+- プラン作成中は最新情報が必要になると `web_search`（SearXNG）での調査が指示されます（このツールはプランモード中でも利用可能）
 - エージェントは変更を加えず `Plan:` 見出しの番号付きプランを作成します
 - プラン完了後に **Execute / Stay / Refine** を選択
 - 実行中は `[DONE:n]` タグでステップ進捗を追尾し、フッターに `📋 2/5` と進捗ウィジェットを表示
