@@ -15,7 +15,7 @@ Piで使用するPrompt Template / Skillを集めたリポジトリ。Piパッ�
 公式サンプル（Pi同梱の `examples/extensions/plan-mode`）ベースの拡張です。
 
 - `/plan` で有効化すると `edit` / `write` ツールが無効になり、bash は読み取り系コマンド（`cat`, `rg`, `git status` など）の allowlist に制限されます
-- プラン作成中は最新情報が必要になると `web_search`（SearXNG）での調査が指示されます（このツールはプランモード中でも利用可能）
+- プラン作成中は最新情報が必要になると `web_search`（RustXNG）での調査が指示されます（このツールはプランモード中でも利用可能）
 - エージェントは変更を加えず `Plan:` 見出しの番号付きプランを作成します
 - プラン完了後に **Execute / Stay / Refine** を選択
 - 実行中は `[DONE:n]` タグでステップ進捗を追尾し、フッターに `📋 2/5` と進捗ウィジェットを表示
@@ -26,15 +26,15 @@ Piで使用するPrompt Template / Skillを集めたリポジトリ。Piパッ�
 
 ## Web検索（`web_search` ツール）
 
-SearXNG メタ検索エンジンを使う LLM 用ツールです。エージェントが自律的に最新情報・ニュースなどを検索します（日本語優先）。
+[RustXNG](https://github.com/sahenjp/rustxng)（SearXNG の Rust 再実装）メタ検索エンジンを使う LLM 用ツールです。エージェントが自律的に最新情報・ニュースなどを検索します（日本語優先）。SearXNG から移行済みで、上位5件の切り出しはクライアント側ではなくサーバー側の `max_results` パラメータで行います。
 
 ### 使い方
 
-1. 同梱の Docker 設定で SearXNG を起動します:
+1. 同梱の Docker 設定で RustXNG を起動します:
 
    ```bash
-   cd searxng
-   docker compose up -d   # http://localhost:8080
+   cd rustxng
+   docker compose up -d   # http://localhost:8080（ホスト側）
    ```
 
 2. Pi を起動し、普通に「最新のAIニュースを調べて」などと指示するだけで `web_search` が使われます。
@@ -43,9 +43,10 @@ SearXNG メタ検索エンジンを使う LLM 用ツールです。エージェ�
 
 | 変数名 | デフォルト値 | 説明 |
 |---|---|---|
-| `SEARXNG_URL` | `http://localhost:8080` | SearXNG インスタンスのベース URL（例: `https://searx.be`） |
+| `RUSTXNG_URL` | `http://localhost:8080` | RustXNG インスタンスのベース URL |
+| `SEARXNG_URL` | — | 後方互換用の別名。`RUSTXNG_URL` が未設定の場合のみ参照されます |
 
-検索結果が返らない場合は、`SEARXNG_URL` の妥当性と `searxng/searxng/settings.yml` の `formats: [json]` を確認してください。
+検索結果が返らない場合は、`RUSTXNG_URL` の妥当性（`curl http://localhost:8080/healthz`）と、`max_results` などの RustXNG 拡張パラメータがサポートされていない素の SearXNG インスタンスを指していないことを確認してください。
 
 ## 確認事項の質問（`questionnaire` ツール）
 
@@ -86,11 +87,11 @@ pi-skills/
 │   ├── plan-mode/
 │   │   ├── index.ts  # /plan・/todos・Ctrl+Alt+P を登録（サブディレクトリは index.ts がエントリ）
 │   │   └── utils.ts  # bash allowlist判定とプラン/進捗の抽出
-│   ├── searxng-search/
-│   │   └── index.ts  # web_search ツールを登録（SearXNG を叩く）
+│   ├── rustxng-search/
+│   │   └── index.ts  # web_search ツールを登録（RustXNG を叩く）
 │   └── questionnaire/
 │       └── index.ts  # questionnaire ツールを登録（選択肢UIでユーザーに質問）
 ├── prompts/
 │   └── init.md       # ファイル名がそのまま /init になる
-└── searxng/          # Piリソースではない補助資産（ローカルSearXNG用のdocker-compose設定）
+└── rustxng/          # Piリソースではない補助資産（ローカルRustXNG用のdocker-compose設定とsettings.toml）
 ```

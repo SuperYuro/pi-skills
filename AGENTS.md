@@ -22,8 +22,8 @@ Inside a running Pi session, run `/reload` after adding or editing any template.
 Pi treats this directory as a package because `package.json` has the `pi-package` keyword. Resources are discovered by **directory convention**, not by a manifest — `package.json` has no `pi` key:
 
 - `prompts/*.md` → slash commands. **The filename minus `.md` becomes the command name** (`prompts/init.md` → `/init`). Only direct `.md` children are loaded; nested subdirectories are ignored.
-- `extensions/` → TypeScript extensions, either direct `.ts`/`.js` files or subdirectories with `index.ts` (`extensions/plan-mode/index.ts`, `extensions/searxng-search/index.ts`, `extensions/questionnaire/index.ts`). Registered commands (`/plan`, `/todos`) and tools (`web_search`, `questionnaire`) come from `pi.registerCommand()`/`pi.registerTool()`, not filenames.
-- `searxng/` is **not** a Pi resource directory (Pi ignores it). It holds docker-compose/settings files for running a local SearXNG instance that the `web_search` tool talks to.
+- `extensions/` → TypeScript extensions, either direct `.ts`/`.js` files or subdirectories with `index.ts` (`extensions/plan-mode/index.ts`, `extensions/rustxng-search/index.ts`, `extensions/questionnaire/index.ts`). Registered commands (`/plan`, `/todos`) and tools (`web_search`, `questionnaire`) come from `pi.registerCommand()`/`pi.registerTool()`, not filenames.
+- `rustxng/` is **not** a Pi resource directory (Pi ignores it). It holds docker-compose/settings files for running a local [RustXNG](https://github.com/sahenjp/rustxng) instance (a Rust rewrite of SearXNG) that the `web_search` tool talks to.
 - `skills/`, `themes/` would work the same way if added later (skills as directories, themes as `.json`).
 
 ## Template conventions
@@ -44,7 +44,7 @@ argument-hint: "[output file]"
 ## Gotchas
 
 - **`pi -e .` + global install = double load.** Once this package is also installed globally (and the git cache contains the same extensions), loading it again with `-e .` registers `--plan` twice and errors out. To test one extension in isolation use `pi -e ./extensions/<name>`; to develop the whole package, switch to a local-path install instead of keeping both.
-- **`web_search` needs a running SearXNG** (`cd searxng && docker compose up -d`, or point `SEARXNG_URL` at a public instance). Without one the tool loads fine but every call fails.
+- **`web_search` needs a running RustXNG** (`cd rustxng && docker compose up -d`, or point `RUSTXNG_URL` at an instance; `SEARXNG_URL` is still read as a legacy fallback). Without one the tool loads fine but every call fails. The container listens on 29483 internally and is published as `127.0.0.1:8080`, so the default `http://localhost:8080` keeps working. The tool relies on RustXNG-only query params (`max_results`) that plain SearXNG instances ignore — point it at RustXNG, not a public SearXNG.
 - **Installed via git ≠ local checkout.** This package is normally installed globally from `git:github.com/SuperYuro/pi-skills` (recorded in `~/.pi/agent/settings.json`). Edits in the ghq checkout do **not** take effect until pushed **and** `pi update --extensions` (plus `/reload`) is run. While developing, switch to a local-path install (`pi install /home/yuro/.ghq/github.com/SuperYuro/pi-skills`) or use `pi -e .` so edits pick up on `/reload`.
 - **`extensions/questionnaire` is the unmodified bundled Pi example** (MIT). `plan-mode`'s prompt instructs the agent to use it for clarifying questions, and `questionnaire` is listed in its `PLAN_MODE_TOOLS`, so it stays available in plan mode.
 - **`extensions/plan-mode` is adapted from Pi's bundled example** (`examples/extensions/plan-mode` in the Pi install, MIT). It restricts `edit`/`write` via `pi.setActiveTools()` and blocks non-allowlisted bash in a `tool_call` handler — it is enforcement in the Pi process, not an OS-level sandbox.

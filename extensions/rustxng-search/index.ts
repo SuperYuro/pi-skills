@@ -2,27 +2,28 @@ import { type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 
 export default function (pi: ExtensionAPI) {
-  const SEARXNG_URL = process.env.SEARXNG_URL || "http://localhost:8080";
+  const RUSTXNG_URL = process.env.RUSTXNG_URL || process.env.SEARXNG_URL || "http://localhost:8080";
 
   pi.registerTool({
     name: "web_search",
-    label: "Web Search (SearXNG)",
-    description: "SearXNG メタ検索エンジンを使用して、最新の情報、事実、ニュース、または知らない情報を検索します。",
+    label: "Web Search (RustXNG)",
+    description: "RustXNG メタ検索エンジンを使用して、最新の情報、事実、ニュース、または知らない情報を検索します。",
     parameters: Type.Object({
       query: Type.String({ description: "検索したいキーワードや文章" }),
     }),
     async execute(toolCallId, params, signal, onUpdate, ctx) {
       try {
-        const url = new URL(`${SEARXNG_URL}/search`);
+        const url = new URL(`${RUSTXNG_URL}/search`);
         url.searchParams.append("q", params.query);
         url.searchParams.append("format", "json");
         url.searchParams.append("language", "ja-JP");
+        url.searchParams.append("max_results", "5");
 
         const response = await fetch(url.toString(), { signal });
 
         if (!response.ok) {
           return {
-            content: [{ type: "text", text: `SearXNG Error: ${response.statusText}` }],
+            content: [{ type: "text", text: `RustXNG Error: ${response.statusText}` }],
             details: {},
           };
         }
@@ -37,9 +38,8 @@ export default function (pi: ExtensionAPI) {
         }
 
         let resultText = "";
-        const results = data.results.slice(0, 5);
-        
-        for (const result of results) {
+
+        for (const result of data.results) {
           resultText += `タイトル: ${result.title}\n`;
           resultText += `URL: ${result.url}\n`;
           resultText += `内容: ${result.content}\n`;

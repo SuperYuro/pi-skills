@@ -226,7 +226,7 @@ Restrictions:
 
 If the request is ambiguous, ask clarifying questions using the questionnaire tool before planning.
 When the plan depends on up-to-date information (library versions, recent
-APIs, news), research it first with the web_search tool (SearXNG).
+APIs, news), research it first with the web_search tool (RustXNG).
 
 Create a detailed numbered plan under a "Plan:" header:
 

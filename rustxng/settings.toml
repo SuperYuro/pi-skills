@@ -1,0 +1,6 @@
+# RustXNG settings (layered over the "standard" profile).
+# Upstream SearXNG-style YAML is also accepted; TOML is native.
+# See https://github.com/sahenjp/rustxng for all options.
+
+[search]
+default_lang = "ja-JP"

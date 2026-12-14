@@ -1,0 +1,9 @@
+services:
+  rustxng:
+    container_name: rustxng
+    image: ghcr.io/sahenjp/rustxng:latest
+    ports:
+      - "127.0.0.1:8080:29483"
+    volumes:
+      - ./settings.toml:/etc/rustxng/settings.toml:ro
+    command: ["--bind", "0.0.0.0", "--port", "29483", "--config", "/etc/rustxng/settings.toml"]
